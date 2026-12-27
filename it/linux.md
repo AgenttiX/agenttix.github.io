@@ -58,7 +58,7 @@ title: Linux
   - `sudo ufw allow ssh`
   - `sudo ufw allow <YOUR_SERIVCES>`
   - `sudo ufw enable`
-- [Configure SNMP](https://github.com/AgenttiX/linux-scripts/tree/master/librenms)
+- [Configure SNMP](https://github.com/AgenttiX/linux-scripts/tree/master/agx_scripts/librenms)
   if using e.g. LibreNMS
 
 

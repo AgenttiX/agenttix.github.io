@@ -421,7 +421,7 @@ unless you have a device with the A/B partition scheme or without a separate rec
     [Android OTA Payload Extractor](https://github.com/tobyxdd/android-ota-payload-extractor)
     to extract the file.
   - Flash the fastboot-flashable partitions using
-    [my scripts](https://github.com/AgenttiX/linux-scripts/tree/master/android).
+    [my scripts](https://github.com/AgenttiX/linux-scripts/tree/master/agx_scripts/android).
   - Flash the LineageOS `boot.img`, `dtbo.img` and `vbmeta.img` over the default ones.
     - DTBO = Device Tree Blob for Overlay, which contains information about the hardware of the device.
     - vbmeta = [Android Verified Boot (AVB)](https://wiki.postmarketos.org/index.php?title=Android_Verified_Boot_(AVB)) metadata
@@ -437,7 +437,7 @@ unless you have a device with the A/B partition scheme or without a separate rec
       3) `sudo fastboot flash boot <TWRP image>.img` and boot from the on-device menu
   - If TWRP gets stuck at the logo, try an older version.
 - Install ADB-installable firmware from the stock ROM (if doing a clean install) using
-  [my scripts](https://github.com/AgenttiX/linux-scripts/tree/master/android).
+  [my scripts](https://github.com/AgenttiX/linux-scripts/tree/master/agx_scripts/android).
 - ROM (LineageOS)
   - Select the boot slot you want to install to.
   - Wipe the system and cache partitions
