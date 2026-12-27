@@ -432,7 +432,7 @@ Workaround: [change from overlayfs2 to fuse-overlayfs](https://webdock.io/en/doc
     - If you are using Mortar, then please see `dmesg` whether there are errors like `Loading of module with unavailable key is rejected`.
       If yes, then you need to sign the Nvidia kernel modules with the Mortar Secure Boot keys.
       You can do this with
-      [my Secure Boot DKMS script](https://github.com/AgenttiX/linux-scripts/blob/master/security/secure_boot_dkms.sh).
+      [my Secure Boot DKMS script](https://github.com/AgenttiX/linux-scripts/blob/master/agx_scripts/security/secure_boot_dkms.py).
     - If you have had some different Nvidia packages installed,
       then please purge all Nvidia packages as instructed above, and start again.
       If this does not help, please see [this thread](https://forum.proxmox.com/threads/unable-to-load-nvidia-drivers-not-blacklisted.79034/).

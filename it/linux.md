@@ -50,7 +50,7 @@ title: Linux
 - Install the OS
 - Configure SSH
   - Add authorized keys to `~/.ssh/authorized_keys`
-  - [Set up banner / MOTD](https://github.com/AgenttiX/linux-scripts/tree/master/security/banner)
+  - [Set up banner / MOTD](https://github.com/AgenttiX/linux-scripts/tree/master/agx_scripts/security/banner)
   - Disable password login
     - Set `PasswordAuthentication no` in `/etc/ssh/sshd_config`
 - Configure UFW firewall
