@@ -1152,6 +1152,108 @@ When it was new, I was able to achieve these overclocks for a long time:
 - Motherboard: 100 MHz &rarr; 200 MHz base clock
 
 
+### agx-p4 (MMXPC)
+- CPU: Intel Pentium 4 3.00 GHz
+  - Single-core, Hyper-Threading
+- Motherboard
+  - [ASUS P4P800 Deluxe](https://www.asus.com/supportonly/p4p800%20deluxe/helpdesk_manual/)
+  - Chipset: Intel 82865PE
+  - BIOS
+    - Version: 08.00.09
+    - Build Date: 08/20/03
+    - ID: P4P81086
+  - Requires PS/2 keyboard and/or mouse to boot beyond GRUB
+- RAM: 3 GB DDR1
+  - 2x 1 GB + 2x 512 MB
+- GPU: ATI Radeon HD 4600 (AGP)
+- HDD: 2x 200 GB IDE, Seagate Barracude 7200.7
+- OS
+  - Debian 12
+  - Windows XP
+
+#### BIOS settings
+- Advanced
+  - Chipset
+    - MPS Revision: 1.4
+  - PCIPnP
+    - Plug And Play O/S: Yes
+  - USB Configuration
+    - USB 2.0 Controller Mode: HiSpeed (480 Mbps)
+  - Speech Option
+    - Report IDE Error: Enabled
+- Power
+  - ACPI 2.0 Support: Yes
+  - APM Configuration
+    - Video Power Down Mode: Suspend
+    - Hard Disk Power Down Mode: Suspend
+    - System Thermal: Enabled
+  - Hardware Monitor
+    - Q-Fan Control: Enabled
+- Boot
+  - Boot Settings Configuration
+    - Full Screen Logo: Disabled
+
+
+### GA-P55A-UD6
+- CPU: Intel Core i5-750:
+  [TechPowerUp](https://www.techpowerup.com/cpu-specs/core-i5-750.c649),
+  [PassMark](https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-750+%40+2.67GHz&id=772)
+- Motherboard: [Gigabyte GA-P55A-UD6](https://www.gigabyte.com/Motherboard/GA-P55A-UD6-rev-10)
+- GPU: AMD Radeon HD **TODO**
+- RAM: 12 GB DDR3
+  - 2x 2 GB 1600 MHz Kingston 9905403-111.A00LF (2009-W50)
+  - 2x 4 GB 1066 MHz Kingston 99U5471-021.A00LF (2011-W49)
+
+#### BIOS settings
+- MB Intelligent Tweaker (M.I.T.)
+  - Advanced Frequency Settings
+    - Base Clock (BCLK) Control: default is 133, can be raised up to 150
+- Advanced BIOS Features
+  - Quick Boot: Enabled
+  - HDD S.M.A.R.T. Capability: Enabled
+  - Full Screen LOGO Show: Disabled
+  - Init Display First: PEG
+- Integrated Perpherals
+  - PCH SATA Control Mode: AHCI
+  - Green LAN: Enabled
+  - eSATA Ctrl Mode: AHCI
+  - GSATA Ctrl Mode: AHCI
+- Power Management Setup
+  - HPET Mode: 64-bit mode
+  - ErP Support: Enabled (if you don't use Wake-on-LAN)
+
+
+### Lenovo ThinkCentre M700
+- Model: 10HYS0B300
+- CPU: [Intel Core i5-6400T](https://www.intel.com/content/www/us/en/products/sku/88187/intel-core-i56400t-processor-6m-cache-up-to-2-80-ghz/specifications.html):
+  [TechPowerUp](https://www.techpowerup.com/cpu-specs/core-i5-6400.c1830),
+  [PassMark](https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-6400T+%40+2.20GHz&id=2668)
+- RAM: 16 GB 2133 MHz
+- SSD: Samsung MZ5TY256HDHP-000L7
+
+
+#### BIOS settings
+- Devices
+  - PCI Express Configuration
+    - ASPM Support: Auto
+- Advanced
+  - CPU Setup
+    - Intel(R) Virtualization Technology: Enabled
+    - VT-d: Enabled
+- Power
+  - Enhanced Power Saving Mode: Enabled (if you don't use Wake-on-LAN)
+  - Intelligent Cooling Engine (ICE)
+    - ICE Performance Mode: Better Thermal Performance
+  - Automatic Power On
+    - Wake from PCI Modem: Disabled
+    - Wake from PCI Device: Disabled
+- Security
+  - Allow Flashing BIOS to a Previous Version: No
+  - TCG Feature Setup
+    - Security Chip: Active
+  - Chassis Inrusion Detection: Enabled
+
+
 ### [Lenovo ThinkStation P330 Tiny](https://www.lenovo.com/fi/fi/p/workstations/thinkstationp/thinkstation-p330-tiny/33ts3tp330x)
 - Thunderbolt
   - [Motherboard hearders](https://www.reddit.com/r/AskElectronics/comments/1i0w0ec/can_you_help_me_identify_these_ports_on_a_lenovo/)
@@ -1172,7 +1274,7 @@ When it was new, I was able to achieve these overclocks for a long time:
   - Reset discrete TPM
     - Reboot
   - Reset Intel SGX
-    - Advanced -> SGX -> Change owner EPOCH
+    - Advanced → SGX → Change owner EPOCH
   - Reset Secure Boot
   - Reset Intel ME
     - Advanced -> Intel Manageability
