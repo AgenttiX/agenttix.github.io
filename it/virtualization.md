@@ -497,6 +497,7 @@ Workaround: [change from overlayfs2 to fuse-overlayfs](https://webdock.io/en/doc
   - [7 to 8](https://pve.proxmox.com/wiki/Upgrade_from_7_to_8)
   - [8 to 9](https://pve.proxmox.com/wiki/Upgrade_from_8_to_9)
 - Run `mortar-compilesigninstall` to ensure that the Mortar boot image will be generated successfully
+  - This is important, and failure to do this before the first reboot may result in having to reinstall Mortar!
 - Reboot
 - Update other repositories for e.g. CUDA
 
