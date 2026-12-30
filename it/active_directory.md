@@ -26,6 +26,7 @@ back ends to use.
 The `ad` identity mapping backed is a pain to manage when creating new users and groups,
 but it might be necessary in your environment.
 
+
 ## Securing an Active Directory domain
 - Keep your domain controllers up to date
 - Use strong passphrases
@@ -37,6 +38,7 @@ Instead, create additional admin accounts with only the necessary privileges.
 - See the official
 [best practices](https://docs.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/executive-summary#summary-of-best-practices-for-securing-active-directory-domain-services)
 by Microsoft.
+
 
 ### Group policies
 Before you start configuring individual policies,
@@ -107,6 +109,7 @@ using free software such as
 You should enforce this with a
 [group policy](https://docs.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/password-policy).
 
+
 ### Backing up an Active Directory domain
 The domain controller should preferably be virtualized so that it can be easily backed up as a whole.
 In addition to this, I recommend setting up
@@ -120,7 +123,7 @@ This is an unfortunate limitation of the Windows Server Backup software.
 It should be noted that this kind of a configuration makes the backup server
 vulnerable to ransomware, as if the attacker has access to the domain controller,
 they can use either the domain join or the backup credentials to destroy the backup.
-Therefore this backup server should be backed up further to another backup server
+Therefore, this backup server should be backed up further to another backup server
 with a pull-type configuration where the second backup server has only read access to the first.
 
 
@@ -150,14 +153,22 @@ for setting up a public key infrastructure for a Windows domain.
       This is the Microsoft recommendation.
       A TPM-based key store would be more secure, but cannot be backed up, and if the CA server is compromised,
       the attacker can issue arbitrary certificates anyway.
-  - Key length: 4096
+  - RSA key length: 4096
     - The default is 2048
+    - WPA3-Enterprise 192-bit requires at least 3072 bits for RSA.
     - [Do not use a shorter key than 2048, as they are insecure and many systems will refuse to work with them!
 ](https://dirteam.com/sander/2015/07/09/ad-fs-certificates-best-practices-part-2-key-length/)
     - [A quantum computer with 20 million qubits should be able to crack 2048-bit RSA in 8 hours](https://www.technologyreview.com/2019/05/30/65724/how-a-quantum-computer-could-break-2048-bit-rsa-encryption-in-8-hours/)
-  - Hash algorithm: SHA256
-    - Supported from Windows XP SP3 and Windows Server 2003 SP2 ->
+  - Hash algorithm: SHA-384
+    - WPA3-Enterprise 192-bit requires at least SHA-384.
+    - SHA-256 is supported from Windows XP SP3 and Windows Server 2003 SP2 →
     - [Windows 7 and 8 require an update to enable SHA512 for TLS 1.2](https://support.microsoft.com/en-us/topic/sha512-is-disabled-in-windows-when-you-use-tls-1-2-5863e74e-e5b6-cc3b-759b-ece8da875825)
+    - You can upgrade an existing AD CA to SHA-384 with these commands: (Run these as admin on the CA.)
+      - Check current key provider and hash algorithm: `certutil -getreg CA\CSP`
+      - Upgrade the hash algorithm: `certutil -setreg CA\CSP\CNGHashAlgorithm SHA384`
+      - Restart the CA: `Restart-Service certsvc`
+      - The signature of the root certificate itself remains in the old algorithm, but it should not matter,
+        as a root is trusted by being in the trust store, not by its signature.
 - Have a look at [keylength.com](https://www.keylength.com/) when deciding your settings
 - Recommendations to use the defaults
   - [Cloud Infrastructure Services](https://cloudinfrastructureservices.co.uk/active-directory-certificate-services-best-practices/) (2019->)
@@ -168,30 +179,44 @@ for setting up a public key infrastructure for a Windows domain.
   - [social.technet.microsoft.com](https://social.technet.microsoft.com/Forums/windowsserver/en-US/daeea1a0-bf18-4ec1-b38d-b75a73ee5e08/are-there-any-major-compatibility-issues-with-using-gt-2048-bit-ca-keys?forum=winserversecurity)
   - [social.technet.microsoft.com](https://social.technet.microsoft.com/Forums/lync/en-US/0f98e960-849e-490f-90e9-d8f177285ad5/sha1-or-sha256-and-2048-or-4096-when-setting-up-a-new-root-and-sub-ca?forum=winserversecurity)
 
+
+### User certificates
+To prevent extraction of keys from the clients, it's highly preferable to store the keys on TPM.
+For this, the clients should support TPM 2.0.
+- First set up Active Directory Certificate Services with the instructions above
+- Settings for the User Authentication certificate template
+  - Request Handling
+    - Purpose: Signature
+      - Microsoft Platform Crypto Provider doesn't support encryption for ECC keys.
+  - Cryptography
+    - Provider Category: Key Storage Provider
+    - Algorithm name: ECDSA_384
+    - Minimum key size: 384
+      - For RSA, Microsoft Platform Crypto Provider doesn't support keys longer than 2048 bits.
+        If you attempt to configure a longer key, Microsoft Platform Crypto Provider will disappear from the UI.
+    - Select "Requests must use one of the following providers"
+    - Providers: Microsoft Platform Crypto Provider (this is the TPM-backed provider)
+    - Request hash: SHA384
+      - WPA3 Enterprise 192-bit requires SHA-384 or better.
+  - Security
+    - Authenticated users (or at least the CA server) should have read permissions.
+      Otherwise, you will get the error [0x80094800](https://www.pkisolutions.com/the-requested-template-is-not-supported-by-this-ca-error-0x80094800/)
+  - Key Attestation
+    - For ECDSA certificates
+      - Key Attestation: None (AD CA doesn't support attestation for ECDSA certificates.)
+    - For RSA certificates
+      - Key Attestation: Required
+      - Perform attestation based on: user credentials
+
+
 ## Windows Server IKEv2 VPN
 This setup is rather complex, and it's easy to make mistakes that affect its security negatively.
 For smaller environments, consider using OpenVPN instead.
 The primary benefits of Windows Server -based IKEv2 are that the clients are configured automatically,
 and that the user certificates can't be extracted from the clients if they are stored on a TPM.
-- First set up Active Directory Certificate Services with the instructions above
-- To prevent extraction of keys from the clients, they should have TPM 2.0 with support for key attestation
-- [Microsoft instructions](https://docs.microsoft.com/en-us/windows-server/remote/remote-access/vpn/always-on-vpn/deploy/always-on-vpn-deploy-deployment)
+[Microsoft instructions](https://docs.microsoft.com/en-us/windows-server/remote/remote-access/vpn/always-on-vpn/deploy/always-on-vpn-deploy-deployment)
 - It's highly recommended to run the DC, CA, NPS and RAS/VPN on different servers,
   and this is what the Microsoft instructions implicitly assume.
-- Settings for the VPN User Authentication template
-  - Cryptography
-    - Provider Category: Key Storage Provider
-    - Algorithm name: RSA
-    - Minimum key size: 2048 (You can't set a longer one, or the Microsoft Platform Crypto Provider will disappear from the provider list.)
-    - "Requests must use one of the following providers"
-    - Providers: Microsoft Platform Crypto Provider (this is the TPM-backed provider)
-    - Request hash: SHA256
-  - Security
-    - Authenticated users (or at least the CA server) should have read permissions.
-      Otherwise you will get the error [0x80094800](https://www.pkisolutions.com/the-requested-template-is-not-supported-by-this-ca-error-0x80094800/)
-  - Key Attestation
-    - Key Attestation: Required
-    - Perform attestation based on: user credentials
 - If you have your CA on the same server as the RAS/VPN
   and you get any certificate errors when attempting to connect to the VPN,
   you may have to go to Certificates (Local Computer) -> Personal -> Certificates -> your root certificate -> Properties -> General
