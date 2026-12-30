@@ -78,6 +78,8 @@ and
 instructions.
 Each of them contains info that is missing from the other.
 Remember these
+- Check beforehand whether your computer has TPM 1.2 or TPM 2.0.
+  Having the wrong dependencies installed can break the Mortar boot scripts.
 - Reset the TPM and enable both SHA1 and SHA256 banks before starting the operation,
   so you don't forget it and the TPM measurements stabilize.
 - Remove "quiet" from `/etc/mortar/cmdline.conf`
@@ -89,6 +91,10 @@ Remember these
   - If you can't get Mortar to boot with the Secure Boot custom keys,
     it may be that your motherboard [does not support custom keys with Secure Boot](https://superuser.com/q/1181943).
     This problem is present at least in some HP EliteDesk systems.
+- When `./3-tpm1.2-prepluksandinstallhooks.sh` asks
+  "If this is the first time running, do you want to attempt taking ownership of the tpm?",
+  answer `y` and give a password you have generated.
+  - If you made a typo and got the error "Passwords didn't match", run the script again.
 - Do not disable the boot partition until you have installed all your hardware and Proxmox!
 
 Once you have installed Mortar, you can install
@@ -100,11 +106,13 @@ this means that your BIOS has forgotten either the Secure Boot keys or the Morta
 To recreate them, you will have to run these again:
 ``` bash
 ./1-generatesecurebootkeys.sh
+update-initramfs -u
 mortar-compilesigninstall /path/to/vmlinuz-kernel-image /path/to/initramfs.img --install-entry
 # Now reboot your computer. Configure it to boot Mortar, enable Secure Boot and set Secure Boot to audit mode.
+# Header and TPM validation errors are OK on the first reboot.
 # Then run:
 ./2-installsecurebootkeys.sh
-# Reboot
+# Reboot. Header validation should now pass, but the TPM validation will still fail.
 ./3-tpm2clevis-prepluksandinstallhooks.sh
 mortar-compilesigninstall
 # Reboot
@@ -496,3 +504,5 @@ Workaround: [change from overlayfs2 to fuse-overlayfs](https://webdock.io/en/doc
 #### Possible issues when upgrading
 - `Could not locate EFISTUBFILE at /usr/lib/systemd/boot/efi/linuxx64.efi.stub`
   - Fix: [`sudo apt install systemd-boot-efi`](https://askubuntu.com/a/1538527)
+- `postconf: fatal: open /etc/postfix/main.cf: No such file or directory`
+  - Fix: [`sudo touch /etc/postfix/main.cf`](https://forum.proxmox.com/threads/post-upgrade-8-9-postfix-issue.175801/post-815881)
