@@ -466,7 +466,7 @@ Workaround: [change from overlayfs2 to fuse-overlayfs](https://webdock.io/en/doc
   Locking merely `nvidia-kernel-open-dkms` and `cuda-drivers` is not sufficient,
   as `apt` may still update their dependencies.
   Therefore, you also have to lock the dependencies that have the same version number as those packages.
-  You can do this with my [`./install_cuda.sh --hold`](https://github.com/AgenttiX/linux-scripts/blob/master/drivers/install_cuda.sh).
+  You can do this with my [`./install_cuda.sh --hold`](https://github.com/AgenttiX/linux-scripts/blob/master/agx_scripts/gpu/install_cuda.sh).
 - Setup Docker
   - Install Docker
   - Install [NVIDIA container runtime](https://gitlab.com/nvidia/container-toolkit/container-toolkit/-/tree/main/cmd/nvidia-container-runtime)
